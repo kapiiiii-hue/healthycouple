@@ -3,19 +3,14 @@ name: Buat APK Olahraga Berdua
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - 'OlahragaBerdua-Android-CloudBuild.zip'
-      - '.github/workflows/**'
+
+permissions:
+  contents: read
 
 jobs:
   build:
     name: Membuat Aplikasi Android
-    runs-on: ubuntu-latest
-
-    env:
-      ANDROID_HOME: /usr/local/lib/android/sdk
-      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Mengambil File Proyek
@@ -24,6 +19,7 @@ jobs:
       - name: Mengekstrak File Proyek
         run: |
           unzip -q OlahragaBerdua-Android-CloudBuild.zip -d source
+          ls -la source/OlahragaBerdua-Android
 
       - name: Menyiapkan Java
         uses: actions/setup-java@v4
@@ -31,24 +27,33 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Menyiapkan Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Memasang Komponen Android
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
       - name: Menyiapkan Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Memeriksa Android SDK
+      - name: Memeriksa Konfigurasi Proyek
         run: |
-          ls "$ANDROID_HOME"
-          ls "$ANDROID_HOME/platform-tools"
+          cd source/OlahragaBerdua-Android
+          find . -maxdepth 3 -type f | sort
 
-      -name: Menjalankan Pembuatan APK
-  run: |
-    cd source/OlahragaBerdua-Android
-    gradle assembleDebug --stacktrace --info
+      - name: Membuat APK Android
+        run: |
+          cd source/OlahragaBerdua-Android
+          gradle assembleDebug --stacktrace
 
-      - name: Menyimpan Hasil APK
+      - name: Menyimpan APK
         uses: actions/upload-artifact@v4
         with:
-          name: Aplikasi-Olahraga-Berdua
+          name: Olahraga-Berdua-APK
           path: source/OlahragaBerdua-Android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+          retention-days: 14
