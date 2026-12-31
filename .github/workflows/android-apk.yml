@@ -1,46 +1,54 @@
 
-name: Build Olahraga Berdua APK
+name: Buat APK Olahraga Berdua
 
 on:
   workflow_dispatch:
   push:
     paths:
       - 'OlahragaBerdua-Android-CloudBuild.zip'
-      - '.github/workflows/android-apk.yml'
+      - '.github/workflows/**'
 
 jobs:
   build:
+    name: Membuat Aplikasi Android
     runs-on: ubuntu-latest
 
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+
     steps:
-      - name: Checkout
+      - name: Mengambil File Proyek
         uses: actions/checkout@v4
 
-      - name: Extract project
+      - name: Mengekstrak File Proyek
         run: |
           unzip -q OlahragaBerdua-Android-CloudBuild.zip -d source
 
-      - name: Setup Java
+      - name: Menyiapkan Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Setup Gradle
+      - name: Menyiapkan Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Build APK
+      - name: Memeriksa Android SDK
+        run: |
+          ls "$ANDROID_HOME"
+          ls "$ANDROID_HOME/platform-tools"
+
+      - name: Menjalankan Pembuatan APK
         run: |
           cd source/OlahragaBerdua-Android
           gradle assembleDebug
 
-      - name: Upload APK
+      - name: Menyimpan Hasil APK
         uses: actions/upload-artifact@v4
         with:
-          name: Olahraga-Berdua-APK
+          name: Aplikasi-Olahraga-Berdua
           path: source/OlahragaBerdua-Android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
