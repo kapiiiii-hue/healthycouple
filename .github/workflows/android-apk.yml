@@ -1,5 +1,4 @@
-
-name: Buat APK Olahraga Berdua
+name: Build APK Olahraga Berdua
 
 on:
   workflow_dispatch:
@@ -9,51 +8,30 @@ permissions:
 
 jobs:
   build:
-    name: Membuat Aplikasi Android
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
 
     steps:
-      - name: Mengambil File Proyek
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Mengekstrak File Proyek
-        run: |
-          unzip -q OlahragaBerdua-Android-CloudBuild.zip -d source
-          ls -la source/OlahragaBerdua-Android
+      - name: Extract Project
+        run: unzip -q OlahragaBerdua-Android-CloudBuild.zip -d source
 
-      - name: Menyiapkan Java
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Menyiapkan Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Memasang Komponen Android
-        run: |
-          yes | sdkmanager --licenses
-          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
-
-      - name: Menyiapkan Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
-
-      - name: Memeriksa Konfigurasi Proyek
+      - name: Build APK
         run: |
           cd source/OlahragaBerdua-Android
-          find . -maxdepth 3 -type f | sort
+          chmod +x gradlew
+          ./gradlew assembleDebug --stacktrace
 
-      - name: Membuat APK Android
-        run: |
-          cd source/OlahragaBerdua-Android
-          gradle assembleDebug --stacktrace
-
-      - name: Menyimpan APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Olahraga-Berdua-APK
           path: source/OlahragaBerdua-Android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-          retention-days: 14
