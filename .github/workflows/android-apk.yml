@@ -41,10 +41,10 @@ jobs:
           ls "$ANDROID_HOME"
           ls "$ANDROID_HOME/platform-tools"
 
-      - name: Menjalankan Pembuatan APK
-        run: |
-          cd source/OlahragaBerdua-Android
-          gradle assembleDebug
+      -name: Menjalankan Pembuatan APK
+  run: |
+    cd source/OlahragaBerdua-Android
+    gradle assembleDebug --stacktrace --info
 
       - name: Menyimpan Hasil APK
         uses: actions/upload-artifact@v4
